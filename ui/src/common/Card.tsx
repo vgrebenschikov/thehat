@@ -1,4 +1,4 @@
-import {Paper, styled} from "@material-ui/core";
+import {Paper, styled} from "@mui/material";
 
 export const Card = styled(Paper)(({theme}) => ({
   padding: '0',

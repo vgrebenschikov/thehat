@@ -1,8 +1,7 @@
 import React from "react";
-import {Avatar, Box, styled, Typography} from "@material-ui/core";
-import {inject, observer} from "mobx-react";
-
-import DataStore from "store/DataStore";
+import {Avatar, Box, styled, Typography} from "@mui/material";
+import {observer} from "mobx-react";
+import { useStores } from "store/stores";
 import {PlayerRole} from "store/types";
 
 import {Card} from "common/Card";
@@ -48,8 +47,8 @@ const PlayerAvatar = observer((props: { game: Game, player: string|null }) => {
   return <Avatar src={url}/>;
 });
 
-export default inject('datastore')(observer((props: {datastore?: DataStore }) => {
-  const { game } = props.datastore!;
+export default observer(() => {
+  const { game } = useStores().datastore;
   const explainer = game?.myRole === PlayerRole.EXPLAINER ? <You>Вы</You> : game?.explainer;
   const guesser = game?.myRole === PlayerRole.GUESSER ? <You>Вы</You> : game?.guesser;
   return <Card>
@@ -58,11 +57,11 @@ export default inject('datastore')(observer((props: {datastore?: DataStore }) =>
         <Typography variant="h6">{explainer}</Typography>
         <PlayerAvatar game={game!} player={game!.explainer}/>
       </PlayerDisplay>
-      <Typography variant="h6">&nbsp;&nbsp;&nbsp; >>> &nbsp;&nbsp;&nbsp;</Typography>
+      <Typography variant="h6">&nbsp;&nbsp;&nbsp; {">>>"} &nbsp;&nbsp;&nbsp;</Typography>
       <PlayerDisplay className="right">
         <PlayerAvatar game={game!} player={game!.guesser}/>
         <Typography variant="h6">{guesser}</Typography>
       </PlayerDisplay>
     </Layout>
   </Card>
-}));
+});

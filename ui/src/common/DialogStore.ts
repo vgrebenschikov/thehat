@@ -1,40 +1,47 @@
-import {action, observable} from "mobx";
+import { action, actionBound, makeObservable, observable } from "mobx";
 
 export class DialogStore {
-  @observable isOpen: boolean = false;
-  callback: () => void;
+    isOpen = false;
+    callback: () => void;
 
-  constructor(callback: () => void) {
-    this.callback = callback;
-  }
+    constructor(callback: () => void) {
+        this.callback = callback;
+    }
 
-  @action.bound
-  open() {
-    this.isOpen = true;
-  }
+    open() {
+        this.isOpen = true;
+    }
 
-  @action.bound
-  close() {
-    this.isOpen = false;
-  }
+    close() {
+        this.isOpen = false;
+    }
 
-  @action.bound
-  submit() {
-    this.isOpen = false;
-    this.callback();
-  }
+    submit() {
+        this.isOpen = false;
+        this.callback();
+    }
 
-  change(field: string) {
-    return action((ev:any) => {
-      // @ts-ignore
-      this[field] = ev.target.value
-    })
-  }
+    change(field: string) {
+        return action((ev: any) => {
+            // @ts-ignore
+            this[field] = ev.target.value
+        })
+    }
 
-  changenum(field: string) {
-    return action((ev:any) => {
-      // @ts-ignore
-      this[field] = parseFloat(ev.target.value);
-    })
-  }
+    changenum(field: string) {
+        return action((ev: any) => {
+            // @ts-ignore
+            this[field] = parseFloat(ev.target.value);
+        })
+    }
+}
+
+export function bindDialog(store: DialogStore, extra: Record<string, unknown> = {}) {
+    makeObservable(store, {
+        isOpen: observable,
+        open: actionBound,
+        close: actionBound,
+        submit: actionBound,
+        ...extra,
+    });
 }

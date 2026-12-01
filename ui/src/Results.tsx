@@ -10,9 +10,9 @@ import {
   TableContainer,
   TableHead,
   TableRow
-} from "@material-ui/core";
-import {inject, observer} from "mobx-react";
-import DataStore from "./store/DataStore";
+} from "@mui/material";
+import {observer} from "mobx-react";
+import { StoreContext } from "./store/stores";
 import {Card} from "./common/Card";
 
 const ResultsTable = styled(TableContainer)({
@@ -34,11 +34,12 @@ const RotatedHeader = styled(Box)({
   transform: 'rotate(-90deg)',
 }) as typeof Box;
 
-@inject('datastore')
-@observer
-class Results extends React.Component<{datastore?: DataStore}, {}> {
+class Results extends React.Component {
+  static contextType = StoreContext;
+  declare context: React.ContextType<typeof StoreContext>;
+
   render() {
-    const {game} = this.props.datastore!;
+    const {game} = this.context!.datastore;
     const {results} = game!;
     const users = Object.getOwnPropertyNames(results?.score)
                   .sort((u1, u2) => (results!.score[u2].total - results!.score[u1].total));
@@ -75,4 +76,4 @@ class Results extends React.Component<{datastore?: DataStore}, {}> {
     </>
   }
 }
-export default Results;
+export default observer(Results);

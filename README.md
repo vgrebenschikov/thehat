@@ -20,20 +20,20 @@ To play TheHat game, go here: [PLAY](https://hat.fbsd.ru).
 
 # Technology Stack 
 * Backend
-  * python-3.8
+  * python 3.14
   * aiohttp
   * WebSockets to communicate with frontend 
 * Frontend 
   * typescript
   * react
   * mobx
-  * material-ui
+  * MUI
 
 # How to Run
 
 ## Requirements
-  * python 3.8
-  * nodejs + yarn
+  * python 3.14
+  * nodejs + npm
   * nginx
 
 ## Backend 
@@ -76,21 +76,25 @@ $ pytest tests --cov=. --cov-report=xml --cov-report=term-missing --no-cov-on-fa
 
 ## Frontend (development)
 
-You need to supply a set of firebase credentials, placing the config file in `ui/src/firebase-config.ts`. The contents of this file is secret so it is not included in this git.
+Google sign-in reads the client id from `ui/.env.local` (this file is not in git):
+
+```
+VITE_GOOGLE_CLIENT_ID=your-id.apps.googleusercontent.com
+```
 
 Running frontend for development purposes
 ```bash
 $ cd ui
-$ yarn install
-$ yarn start
+$ npm install
+$ npm start
 ```
-(this will open a browser to http://localhost:3000 and connect to the backend running on localhost:8088 
+(this serves http://localhost:3000 and connects to the backend running on localhost:8088)
 
 Generate frontend static folder
 ```bash
 $ cd ui
-$ yarn install
-$ yarn build
+$ npm install
+$ npm run build
 ```
 Then put build/ folder under site root
 

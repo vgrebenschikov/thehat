@@ -6,77 +6,99 @@ import {
     DialogContent,
     DialogTitle,
     styled,
-    TextField
-} from '@material-ui/core';
-import {inject, observer} from 'mobx-react';
-import React from 'react';
-import MobxReactRouter from "mobx-react-router";
-import DataStore from "./store/DataStore";
-import {DialogStore} from "./common/DialogStore";
-import {observable} from "mobx";
-import { Typography } from '@material-ui/core';
+    TextField,
+    Typography,
+} from "@mui/material";
+import { observer } from "mobx-react";
+import React from "react";
+import { action, makeObservable, observable, runInAction } from "mobx";
+import { bindDialog, DialogStore } from "./common/DialogStore";
+import { StoreContext } from "./store/stores";
 
 const MidButton = styled(Button)({
-    margin: '16px auto',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-}) as typeof Button;
+    margin: "16px auto",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+});
 
 class NewGameDialogStore extends DialogStore {
-    @observable name: string = '';
-    @observable numwords: number = 5;
-    @observable timer: number = 20;
+    name = "";
+    numwords = 5;
+    timer = 20;
+
+    constructor(callback: () => void) {
+        super(callback);
+        bindDialog(this, {
+            name: observable,
+            numwords: observable,
+            timer: observable,
+        });
+    }
 }
 
 class JoinGameDialogStore extends DialogStore {
-    @observable name: string = '';
+    name = "";
+
+    constructor(callback: () => void) {
+        super(callback);
+        bindDialog(this, {
+            name: observable,
+        });
+    }
 }
 
 interface NoGameProps {
-    routing?: MobxReactRouter.RouterStore;
-    datastore?: DataStore;
+    navigate: (path: string) => void;
 }
 
-// 09b64c11-ac0e-4e60-843a-a17dd8d1a1b6
-const game_id_re = RegExp('[0-9a-z]{8}-[0-9a-z]{4}-[0-9a-z]{4}-[0-9a-z]{4}-[0-9a-z]{12}');
+const game_id_re = RegExp("[0-9a-z]{8}-[0-9a-z]{4}-[0-9a-z]{4}-[0-9a-z]{4}-[0-9a-z]{12}");
 
-@inject('routing', 'datastore')
-@observer
-export default class NoGame extends React.Component<NoGameProps, any> {
-    @observable ds: NewGameDialogStore;
-    @observable joinds: JoinGameDialogStore;
-    @observable errmsg: string = '';
+class NoGame extends React.Component<NoGameProps> {
+    static contextType = StoreContext;
+    declare context: React.ContextType<typeof StoreContext>;
+
+    ds: NewGameDialogStore;
+    joinds: JoinGameDialogStore;
+    errmsg = "";
 
     constructor(props: NoGameProps) {
         super(props);
         this.ds = new NewGameDialogStore(this.start_new_game);
-        this.joinds = new JoinGameDialogStore(this.join_game)
+        this.joinds = new JoinGameDialogStore(this.join_game);
+        makeObservable(this, {
+            ds: observable,
+            joinds: observable,
+            errmsg: observable,
+            open_join_dialog: action,
+        });
     }
 
     start_new_game = async () => {
-        const id = await this.props.datastore!.createGame(this.ds.name, this.ds.numwords, this.ds.timer);
-        this.props.routing!.push(`/${id}`);
+        const id = await this.context!.datastore.createGame(this.ds.name, this.ds.numwords, this.ds.timer);
+        this.props.navigate(`/${id}`);
     };
 
     open_join_dialog = () => {
-        this.joinds.name = '';
-        this.errmsg = '';
+        this.joinds.name = "";
+        this.errmsg = "";
         this.joinds.open();
     };
 
     join_game = async () => {
         const found: number = this.joinds.name.search(game_id_re);
-        let id: string = '';
+        let id = "";
         if (found === -1) {
-            id = await this.props.datastore!.searchGame(this.joinds.name);
+            id = await this.context!.datastore.searchGame(this.joinds.name);
         } else {
             id = this.joinds.name.slice(found, found + 36);
         }
         if (id) {
-            this.props.routing!.push(`/${id}`);
+            this.props.navigate(`/${id}`);
         } else {
-            this.errmsg = `... Ой, что-то не нашлась игра "${this.joinds.name}" ...`;
+            runInAction(() => {
+                this.errmsg = `... Ой, что-то не нашлась игра "${this.joinds.name}" ...`;
+            });
             this.joinds.open();
         }
     };
@@ -91,7 +113,7 @@ export default class NoGame extends React.Component<NoGameProps, any> {
                 <form>
                     <DialogTitle>Присоединиться к игре</DialogTitle>
                     <DialogContent>
-                        <TextField id="name" label="Имя" value={this.joinds.name} onChange={this.joinds.change('name')} fullWidth/>
+                        <TextField id="name" label="Имя" value={this.joinds.name} onChange={this.joinds.change("name")} fullWidth />
                         (можно вводить имя игры, ссылку на игру или её номер)
                         {this.errmsg && <Typography variant="body2" color="error">{this.errmsg}</Typography>}
                     </DialogContent>
@@ -105,9 +127,9 @@ export default class NoGame extends React.Component<NoGameProps, any> {
                 <form>
                     <DialogTitle>Начнём новую игру!</DialogTitle>
                     <DialogContent>
-                        <TextField id="name" label="Имя игры" value={this.ds.name} onChange={this.ds.change('name')} fullWidth/>
-                        <TextField id="numwords" label="Сколько слов придумываем" type="number" value={this.ds.numwords} onChange={this.ds.changenum('numwords')} fullWidth/>
-                        <TextField id="timer" label="Секунд на ход" type="number" value={this.ds.timer} onChange={this.ds.changenum('timer')} fullWidth/>
+                        <TextField id="name" label="Имя игры" value={this.ds.name} onChange={this.ds.change("name")} fullWidth />
+                        <TextField id="numwords" label="Сколько слов придумываем" type="number" value={this.ds.numwords} onChange={this.ds.changenum("numwords")} fullWidth />
+                        <TextField id="timer" label="Секунд на ход" type="number" value={this.ds.timer} onChange={this.ds.changenum("timer")} fullWidth />
                     </DialogContent>
                     <DialogActions>
                         <Button onClick={this.ds.close}>Отмена</Button>
@@ -118,3 +140,5 @@ export default class NoGame extends React.Component<NoGameProps, any> {
         </>;
     }
 }
+
+export default observer(NoGame);

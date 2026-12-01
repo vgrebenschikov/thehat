@@ -1,4 +1,4 @@
-import { action, computed, observable } from 'mobx';
+import { action, actionBound, computed, makeObservable, observable } from 'mobx';
 import UIfx from 'uifx';
 import WebSocketConnection, { ConnectionStatus } from "./WebSocketConnection";
 import { GameState, PlayerRole, PlayerState } from "./types";
@@ -38,26 +38,26 @@ export interface GameResults {
 }
 
 export default class Game {
-    @observable id: string;
-    @observable connected: boolean = false;
-    @observable gameName: string | null = null;
-    @observable ws: WebSocketConnection;
+    id: string;
+    connected: boolean = false;
+    gameName: string | null = null;
+    ws: WebSocketConnection;
 
-    @observable gameState: GameState = GameState.SETUP;
-    @observable players: PlayerMap = {};
-    @observable myState: PlayerState = PlayerState.UNKNOWN;
-    @observable myRole: PlayerRole = PlayerRole.WATCHER;
-    @observable gameNumWords: number | null = null;
-    @observable turnTime: number | null = null;
-    @observable tourNumber: number | null = null;
-    @observable turnNumber: number | null = null;
-    @observable explainer: string | null = null;
-    @observable guesser: string | null = null;
-    @observable timerStart: Date | null = null;
-    @observable timeLeft: number | null = null;
-    @observable currentWord: string | null = null;
-    @observable turnWords: string[] = [];
-    @observable results: GameResults | null = null;
+    gameState: GameState = GameState.SETUP;
+    players: PlayerMap = {};
+    myState: PlayerState = PlayerState.UNKNOWN;
+    myRole: PlayerRole = PlayerRole.WATCHER;
+    gameNumWords: number | null = null;
+    turnTime: number | null = null;
+    tourNumber: number | null = null;
+    turnNumber: number | null = null;
+    explainer: string | null = null;
+    guesser: string | null = null;
+    timerStart: Date | null = null;
+    timeLeft: number | null = null;
+    currentWord: string | null = null;
+    turnWords: string[] = [];
+    results: GameResults | null = null;
 
     private readonly commands: { [k: string]: (data: any) => void };
     private uistore: UIStore;
@@ -65,6 +65,48 @@ export default class Game {
     user: Player;
 
     constructor(name: string, user: User, uistore: UIStore) {
+        makeObservable(this, {
+            id: observable,
+            connected: observable,
+            gameName: observable,
+            ws: observable,
+            gameState: observable,
+            players: observable,
+            myState: observable,
+            myRole: observable,
+            gameNumWords: observable,
+            turnTime: observable,
+            tourNumber: observable,
+            turnNumber: observable,
+            explainer: observable,
+            guesser: observable,
+            timerStart: observable,
+            timeLeft: observable,
+            currentWord: observable,
+            turnWords: observable,
+            results: observable,
+            playerList: computed,
+            onMessageReceived: action,
+            updateTimeLeft: actionBound,
+            connect: action,
+            sendWords: actionBound,
+            sendPlay: actionBound,
+            sendReady: actionBound,
+            sendGuessed: actionBound,
+            sendRestart: actionBound,
+            cmdGame: actionBound,
+            cmdPrepare: actionBound,
+            cmdWait: actionBound,
+            cmdTour: actionBound,
+            cmdTurn: actionBound,
+            cmdStart: actionBound,
+            cmdNext: actionBound,
+            cmdExplained: actionBound,
+            cmdMissed: actionBound,
+            cmdStop: actionBound,
+            cmdFinish: actionBound,
+            cmdError: actionBound,
+        });
         this.commands = {
             game: this.cmdGame,
             prepare: this.cmdPrepare,
@@ -96,7 +138,7 @@ export default class Game {
         }
     }
 
-    @computed get playerList(): Player[] {
+    get playerList(): Player[] {
         return Object.getOwnPropertyNames(this.players)
             .sort()
             .map((p) => this.players[p]);
@@ -110,7 +152,6 @@ export default class Game {
         }
     };
 
-    @action.bound
     updateTimeLeft() {
         if (!this.timerStart) {
             this.timeLeft = null;
@@ -131,7 +172,6 @@ export default class Game {
         this.results = null;
     };
 
-    @action.bound
     sendWords(words: string[]) {
         this.ws.send({
             cmd: 'words',
@@ -140,14 +180,12 @@ export default class Game {
         this.myState = PlayerState.WAITSTART;
     }
 
-    @action.bound
     sendPlay() {
         this.ws.send({
             cmd: 'play'
         });
     }
 
-    @action.bound
     sendReady() {
         this.ws.send({
             cmd: 'ready'
@@ -155,7 +193,6 @@ export default class Game {
         this.myState = PlayerState.READY;
     }
 
-    @action.bound
     sendGuessed(correctly: boolean) {
         this.ws.send({
             cmd: 'guessed',
@@ -166,7 +203,6 @@ export default class Game {
         }
     }
 
-    @action.bound
     sendRestart() {
         this.ws.send({
             cmd: 'restart',
@@ -175,7 +211,6 @@ export default class Game {
         this.gameState = GameState.SETUP;
     }
 
-    @action.bound
     cmdGame(data: any) {
         this.gameName = data.name || 'Неизвестная игра';
         this.gameNumWords = data.numwords || null;
@@ -185,7 +220,6 @@ export default class Game {
         this.results = null;
     };
 
-    @action.bound
     cmdPrepare(data: { players: { [player: string]: any[] } }) {
         this.players = {};
         for (const [name, v] of Object.entries(data.players)) {
@@ -197,12 +231,10 @@ export default class Game {
         }
     };
 
-    @action.bound
     cmdWait(data: any) {
         this.gameState = GameState.SETUP;
     };
 
-    @action.bound
     cmdTour(data: any) {
         this.tourNumber = data.tour === undefined ? null : data.tour;
         this.gameState = GameState.PLAY;
@@ -210,7 +242,6 @@ export default class Game {
         this.uistore.setTourDialogOpen(true);
     };
 
-    @action.bound
     cmdTurn(data: any) {
         this.turnNumber = data.turn || null;
         this.explainer = data.explain || null;
@@ -229,7 +260,6 @@ export default class Game {
         this.turnWords = [];
     };
 
-    @action.bound
     cmdStart(data: any) {
         if (this.myRole !== PlayerRole.WATCHER) {
             this.myState = PlayerState.PLAY;
@@ -239,22 +269,18 @@ export default class Game {
         this.updateTimeLeft();
     };
 
-    @action.bound
     cmdNext(data: any) {
         this.currentWord = data.word;
     };
 
-    @action.bound
     cmdExplained(data: any) {
         this.turnWords.push(data.word);
     };
 
-    @action.bound
     cmdMissed(data: any) {
         this.turnWords.push('--- не угадали ---');
     };
 
-    @action.bound
     cmdStop(data: any) {
         if (data.reason === 'timer') {
             timeoutBell.play();
@@ -266,14 +292,12 @@ export default class Game {
         }
     };
 
-    @action.bound
     cmdFinish(data: any) {
         this.gameState = GameState.FINISH;
         this.timerStart = null;
         this.results = data.results || null;
     };
 
-    @action.bound
     cmdError(data: any) {
 
     };

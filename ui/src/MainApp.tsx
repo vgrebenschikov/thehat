@@ -1,6 +1,6 @@
 import React from "react";
-import { Button, Container, Paper, styled, Typography } from "@material-ui/core";
-import { inject, observer } from 'mobx-react';
+import { Button, Container, Paper, styled, Typography } from "@mui/material";
+import { observer } from "mobx-react";
 
 import DataStore from "store/DataStore";
 import Game from "store/Game";
@@ -16,16 +16,18 @@ import TurnChangeDialog from "TurnChangeDialog";
 import { ConnectionStatus } from "store/WebSocketConnection";
 import Results from "Results";
 import WaitingPlayerInterface from "ingame/WaitingPlayerInterface";
-import Drawer from 'drawer/Drawer';
+import Drawer from "drawer/Drawer";
+import { StoreContext, useStores } from "store/stores";
 
 const StatusSurface = styled(Paper)({
-    padding: '8px',
-    marginBottom: '16px',
-}) as typeof Paper;
+    padding: "8px",
+    marginBottom: "16px",
+});
 
-const StatusBar = inject('datastore')(observer((props: { datastore?: DataStore }) => {
-    const { game } = props.datastore!;
-    let status = '';
+const StatusBar = observer(() => {
+    const { datastore } = useStores();
+    const { game } = datastore;
+    let status = "";
     if (game?.myState === PlayerState.WORDS) {
         status = `Придумывайте слова (${game?.gameNumWords} штук)`;
     } else if (game?.tourNumber || game?.tourNumber === 0) {
@@ -34,14 +36,14 @@ const StatusBar = inject('datastore')(observer((props: { datastore?: DataStore }
     return <StatusSurface>
         <Typography variant="h6">{status}</Typography>
     </StatusSurface>;
-}));
+});
 
-const MainContainer = styled(Container)(({ theme }) => ({
+const MainContainer = styled(Container)({
     flexGrow: 1,
     display: "flex",
-    flexDirection: 'column',
+    flexDirection: "column",
     minHeight: 0,
-})) as typeof Container;
+});
 
 const GameContent = observer((props: { game: Game }) => {
     const { game } = props;
@@ -68,21 +70,22 @@ const GameContent = observer((props: { game: Game }) => {
     return null;
 });
 
-@inject('datastore')
-@observer
-class BadWebsocket extends React.Component<{ datastore?: DataStore }, any> {
+class BadWebsocket extends React.Component {
+    static contextType = StoreContext;
+    declare context: React.ContextType<typeof StoreContext>;
+
     render_reconnecting() {
         return <Typography className="centered" variant="body1">Нет связи, пытаемся пробиться...</Typography>;
     }
     render_disconnected() {
-        const { ws } = this.props.datastore!.game!;
+        const { ws } = this.context!.datastore.game!;
         return <>
             <Typography className="content" variant="body1">Всё пропало! Попробуем ещё?</Typography><br />
             <Button className="content" variant="contained" onClick={() => ws.reconnectManually()}>ОК</Button>
         </>;
     }
     render() {
-        const { ws } = this.props.datastore!.game!;
+        const { ws } = this.context!.datastore.game!;
         return <MidCard>
             {ws.connectionStatus === ConnectionStatus.Disconnected ?
                 this.render_disconnected() :
@@ -92,25 +95,25 @@ class BadWebsocket extends React.Component<{ datastore?: DataStore }, any> {
     }
 }
 
+const BadWebsocketView = observer(BadWebsocket);
+
 interface MainAppProps {
-    datastore?: DataStore;
-    match: any;
+    datastore: DataStore;
+    gameId: string;
 }
 
-@inject('datastore')
-@observer
-export default class MainApp extends React.Component<MainAppProps, {}> {
+class MainApp extends React.Component<MainAppProps, {}> {
     constructor(props: MainAppProps) {
         super(props);
-        props.datastore?.joinGame(props.match.params.gameId);
+        props.datastore.joinGame(props.gameId);
     }
 
     render() {
-        const { game } = this.props.datastore!;
+        const { game } = this.props.datastore;
         if (game?.ws.connectionStatus === ConnectionStatus.Disconnected
             || game?.ws.connectionStatus === ConnectionStatus.Retrying) {
             return <MainContainer>
-                <BadWebsocket />
+                <BadWebsocketView />
             </MainContainer>;
         }
         return <>
@@ -123,3 +126,5 @@ export default class MainApp extends React.Component<MainAppProps, {}> {
         </>;
     }
 }
+
+export default observer(MainApp);

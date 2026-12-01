@@ -1,20 +1,26 @@
-import {action, observable} from "mobx";
+import { action, makeAutoObservable } from "mobx";
 
 export default class UIStore {
-  @observable drawerOpen: boolean = false;
-  @observable tourDialogOpen: boolean = false;
-  @observable showSharedConfirmation: boolean = false;
+    drawerOpen = false;
+    tourDialogOpen = false;
+    showSharedConfirmation = false;
 
-  @action.bound setDrawerOpen(state: boolean) {
-    this.drawerOpen = state;
-  }
+    constructor() {
+        makeAutoObservable(this, {}, { autoBind: true });
+    }
 
-  @action.bound setTourDialogOpen(state: boolean) {
-    this.tourDialogOpen = state;
-  }
+    setDrawerOpen(state: boolean) {
+        this.drawerOpen = state;
+    }
 
-  @action.bound beginShowingSharedConfirmation() {
-    this.showSharedConfirmation = true;
-    setTimeout(action(() => {this.showSharedConfirmation = false}), 2000);
-  }
+    setTourDialogOpen(state: boolean) {
+        this.tourDialogOpen = state;
+    }
+
+    beginShowingSharedConfirmation() {
+        this.showSharedConfirmation = true;
+        setTimeout(action(() => {
+            this.showSharedConfirmation = false;
+        }), 2000);
+    }
 }

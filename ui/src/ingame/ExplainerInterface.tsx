@@ -1,8 +1,8 @@
 import React from "react";
-import {inject, observer} from "mobx-react";
-import {Button, styled, Typography} from "@material-ui/core";
-import DataStore from "store/DataStore";
+import {observer} from "mobx-react";
+import {Button, styled, Typography} from "@mui/material";
 import {Card} from "common/Card";
+import { useStores } from "store/stores";
 import Game from "../store/Game";
 import {PlayerState} from "../store/types";
 import TurnDescription from "./TurnDescription";
@@ -62,11 +62,11 @@ const MainBody = observer((props: {game: Game}) => {
   return null;
 });
 
-export default inject('datastore')(observer((props: {datastore?: DataStore}) => {
-  const {game} = props.datastore!;
+export default observer(() => {
+  const {game} = useStores().datastore;
   return <>
     <TurnDescription/>
     {game && <MainBody game={game}/>}
     {game?.myState === PlayerState.PLAY && <Timer/>}
   </>;
-}));
+});

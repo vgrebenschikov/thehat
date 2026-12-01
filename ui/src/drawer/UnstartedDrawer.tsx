@@ -1,5 +1,5 @@
 import React from "react";
-import { inject, observer } from "mobx-react";
+import { observer } from "mobx-react";
 import {
   Avatar,
   Button,
@@ -8,10 +8,10 @@ import {
   ListItemSecondaryAction,
   ListItemText,
   Typography
-} from "@material-ui/core";
+} from "@mui/material";
 
-import DataStore from "store/DataStore";
 import { Player } from "store/Game";
+import { useStores } from "store/stores";
 
 import { DrawerContents, Title, BottomPad } from 'drawer/DrawerCards';
 
@@ -28,8 +28,8 @@ const PersonItem = (props: { user: Player }) => {
 };
 
 
-export default inject('datastore')(observer((props: { datastore?: DataStore }) => {
-  const game = props.datastore?.game!;
+export default observer(() => {
+  const game = useStores().datastore.game!;
   const numPlayers = game.playerList.length;
   return <DrawerContents>
     <Title>
@@ -44,4 +44,4 @@ export default inject('datastore')(observer((props: { datastore?: DataStore }) =
       <Button variant="contained" color="primary" onClick={game.sendPlay}>Начать игру</Button>
     </BottomPad>
   </DrawerContents>;
-}));
+});

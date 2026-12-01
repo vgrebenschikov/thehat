@@ -1,20 +1,13 @@
 import React from 'react';
-import { Drawer } from '@material-ui/core';
-import { inject, observer } from 'mobx-react';
-
-import DataStore from 'store/DataStore';
-import UIStore from 'store/UIStore';
+import { Drawer } from '@mui/material';
+import { observer } from 'mobx-react';
 
 import { GameState } from 'store/types';
 import UnstartedDrawer from 'drawer/UnstartedDrawer';
+import { useStores } from 'store/stores';
 
-interface CommonDrawerProps {
-    datastore?: DataStore;
-    uistore?: UIStore;
-}
-
-export default inject('datastore', 'uistore')(observer((props: CommonDrawerProps) => {
-    const { uistore, datastore } = props;
+export default observer(() => {
+    const { uistore, datastore } = useStores();
     let drawerContent: React.ReactElement | undefined;
     if (datastore!.game?.gameState === GameState.SETUP) {
         drawerContent = <UnstartedDrawer />;
@@ -25,4 +18,4 @@ export default inject('datastore', 'uistore')(observer((props: CommonDrawerProps
     return <Drawer open={uistore!.drawerOpen} onClose={() => uistore!.setDrawerOpen(false)}>
         {drawerContent}
     </Drawer>;
-}));
+});

@@ -1,9 +1,9 @@
 import React from "react";
-import {inject, observer} from "mobx-react";
-import {Typography} from "@material-ui/core";
+import {observer} from "mobx-react";
+import {Typography} from "@mui/material";
 
-import DataStore from "store/DataStore";
 import Game from "store/Game";
+import { useStores } from "store/stores";
 import {PlayerState} from "store/types";
 
 import {Card, MidCard} from "common/Card";
@@ -42,8 +42,8 @@ const MainBody = observer((props: {game: Game}) => {
   return null;
 });
 
-export default inject('datastore')((props: {datastore?: DataStore}) => {
-  const {game} = props.datastore!;
+export default observer(() => {
+  const {game} = useStores().datastore;
   return <>
     <TurnDescription/>
     {game && <MainBody game={game}/>}

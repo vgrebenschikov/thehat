@@ -1,5 +1,5 @@
 import React from "react";
-import { Box, styled } from '@material-ui/core';
+import { Box, styled } from '@mui/material';
 
 export const DrawerContents = styled(Box)({
     width: '60vw',
